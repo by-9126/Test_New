@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Banner 3 Ảnh</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f2f2f2;
+    }
+
+    .banner {
+      width: 800px;   
+      height: 400px;
+      overflow: hidden;
+      position: relative;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      cursor: grab;
+    }
+
+    .slides {
+      display: flex;
+      height: 100%;
+      transition: transform 0.4s ease-in-out;
+    }
+
+    .slides img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain; /* ảnh vừa khung */
+      background: #000;   /* nền đen khi ảnh không che hết */
+      flex-shrink: 0;
+      transition: transform 0.3s ease;
+    }
+
+    /* Hover effect */
+    .slides img:hover {
+      transform: scale(1.02);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="banner" id="banner">
+    <div class="slides" id="slides">
+      <img src="banner1.jpg" alt="Ảnh 1">
+      <img src="banner2.jpg" alt="Ảnh 2">
+      <img src="banner3.jpg" alt="Ảnh 3">
+    </div>
+  </div>
+
+  <script>
+    const slides = document.getElementById("slides");
+    const banner = document.getElementById("banner");
+    let index = 0;
+    let startX = 0;
+    let currentX = 0;
+    let isDragging = false;
+
+    function updateSlide() {
+      const bannerWidth = banner.offsetWidth;
+      slides.style.transition = "transform 0.4s ease-in-out";
+      slides.style.transform = `translateX(${-index * bannerWidth}px)`;
+      setTimeout(() => {
+        slides.style.transition = "none";
+      }, 400);
+    }
+
+    // Bắt đầu kéo (chuột)
+    banner.addEventListener("mousedown", (e) => {
+      isDragging = true;
+      startX = e.pageX;
+      banner.style.cursor = "grabbing";
+    });
+
+    // // Thả chuột
+    // banner.addEventListener("mouseup", (e) => {
+    //   if (!isDragging) return;
+    //   isDragging = false;
+    //   banner.style.cursor = "grab";
+
+    //   let diff = e.pageX - startX;
+    //   const bannerWidth = banner.offsetWidth;
+
+    //   if (diff < -50 && index < slides.children.length - 1) {
+    //     index++; // Kéo sang trái
+    //   } else if (diff > 50 && index > 0) {
+    //     index--; // Kéo sang phải
+    //   }
+    //   updateSlide();
+    // });
+    
+    // Thả chuột
+banner.addEventListener("mouseup", (e) => {
+  if (!isDragging) return;
+  isDragging = false;
+  banner.style.cursor = "grab";
+
+  let diff = e.pageX - startX;
+  const bannerWidth = banner.offsetWidth;
+
+  if (diff < -bannerWidth / 2 && index < slides.children.length - 1) {
+    index++; // sang ảnh tiếp theo
+  } else if (diff > bannerWidth / 2 && index > 0) {
+    index--; // sang ảnh trước đó
+  }
+  updateSlide();
+});
+
+// Thả tay (mobile)
+banner.addEventListener("touchend", (e) => {
+  if (!isDragging) return;
+  isDragging = false;
+
+  let diff = e.changedTouches[0].clientX - startX;
+  const bannerWidth = banner.offsetWidth;
+
+  if (diff < -bannerWidth / 2 && index < slides.children.length - 1) {
+    index++;
+  } else if (diff > bannerWidth / 2 && index > 0) {
+    index--;
+  }
+  updateSlide();
+});
+
+// Khi kéo chuột
+banner.addEventListener("mousemove", (e) => {
+  if (!isDragging) return;
+  const bannerWidth = banner.offsetWidth;
+      currentX = e.pageX - startX;
+      slides.style.transform = `translateX(${-index * bannerWidth + currentX}px)`;
+    });
+
+    // Khi chuột ra ngoài khung
+    banner.addEventListener("mouseleave", () => {
+      if (isDragging) {
+        isDragging = false;
+        banner.style.cursor = "grab";
+        updateSlide();
+      }
+    });
+
+    // ------------------------
+    // Hỗ trợ cảm ứng (Mobile)
+    // ------------------------
+    banner.addEventListener("touchstart", (e) => {
+      isDragging = true;
+      startX = e.touches[0].clientX;
+    });
+
+    banner.addEventListener("touchend", (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+
+      let diff = e.changedTouches[0].clientX - startX;
+      const bannerWidth = banner.offsetWidth;
+
+      if (diff < -100 && index < slides.children.length - 1) {
+        index++;
+      } else if (diff > 100 && index > 0) {
+        index--;
+      }
+      updateSlide();
+    });
+
+    banner.addEventListener("touchmove", (e) => {
+      if (!isDragging) return;
+      const bannerWidth = banner.offsetWidth;
+      currentX = e.touches[0].clientX - startX;
+      slides.style.transform = `translateX(${-index * bannerWidth + currentX}px)`;
+    });
+
+    // Load ban đầu
+    updateSlide();
+  </script>
+
+</body>
+</html>
